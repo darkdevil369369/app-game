@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Harbor Secrets</string>
+    <string name="nav_cafe">Harbor</string>
+    <string name="nav_merge">Merge</string>
+    <string name="nav_album">Album</string>
+    <string name="serve_order">SERVE</string>
+    <string name="tap_to_spawn">Tap generator to craft (1 ⚡)</string>
+    <string name="drag_to_merge">Drag matching items together to merge!</string>
+    <string name="sell_item">Sell</string>
+    <string name="pop_bubble">Pop Bubble</string>
+    <string name="free_pop">Open Free</string>
+    <string name="renovate_action">Renovate</string>
+    <string name="completed_label">Restored</string>
+    <string name="energy_refill_title">Harbor Supply Chest</string>
+    <string name="claim_reward">Claim</string>
+    <string name="claimed_label">Claimed</string>
+    <string name="sound_on_desc">Mute game audio</string>
+    <string name="sound_off_desc">Unmute game audio</string>
+    <string name="refill_energy_desc">Open energy refill chest</string>
+    <string name="cafe_scene_desc">Harbor Bistro restoration view</string>
+    <string name="maya_portrait_desc">Maya, Harbor Bistro Chef</string>
+    <string name="marco_portrait_desc">Marco, Marina Architect</string>
+    <string name="continue_story">Continue</string>
+    <string name="mystery_clues_title">Investigation Clues</string>
+    <string name="daily_bonus_ready">Daily Bonus Ready!</string>
+</resources>

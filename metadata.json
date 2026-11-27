@@ -1,0 +1,6 @@
+{
+  "name": "Harbor Secrets",
+  "description": "Merge gourmet treats, renovate a sabotaged seaside bistro, and uncover mystery drama chapters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Persistent Harbor Secrets merge board, economy, renovation progress, and branching story state for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the player"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name shown in profile and scandal cards"
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Soft currency earned from fulfilling orders and spent on penthouse renovations"
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Premium hard currency used for energy refills, bonus bubbles, vault slots, and themes"
+        },
+        "energy": {
+          "type": "integer",
+          "description": "Current available merge generator energy"
+        },
+        "maxEnergy": {
+          "type": "integer",
+          "description": "Maximum energy cap (200 fair baseline)"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned from merges and story chapters"
+        },
+        "level": {
+          "type": "integer",
+          "description": "Player VIP host level"
+        },
+        "chapterIndex": {
+          "type": "integer",
+          "description": "Current story chapter index (0-5 for Season 1, 6+ for Endless VIP After-Hours)"
+        },
+        "renovationStep": {
+          "type": "integer",
+          "description": "Number of completed penthouse renovation milestones"
+        },
+        "mergesTotal": {
+          "type": "integer",
+          "description": "Lifetime merges completed"
+        },
+        "ordersCompleted": {
+          "type": "integer",
+          "description": "Lifetime guest orders fulfilled"
+        },
+        "rushPoints": {
+          "type": "integer",
+          "description": "Active Merge Rush LiveOps event score"
+        },
+        "rushTierClaimed": {
+          "type": "integer",
+          "description": "Highest claimed Merge Rush event tier"
+        },
+        "passPoints": {
+          "type": "integer",
+          "description": "Season Pass reward track XP"
+        },
+        "passVipUnlocked": {
+          "type": "boolean",
+          "description": "Whether the VIP Golden Pass reward lane is unlocked"
+        },
+        "vaultSlots": {
+          "type": "integer",
+          "description": "Unlocked inventory vault slots for board space relief"
+        },
+        "energyRefillsToday": {
+          "type": "integer",
+          "description": "Count of energy refills used"
+        },
+        "boardState": {
+          "type": "array",
+          "description": "Compact 42-cell board encoding (6x7 grid)"
+        },
+        "vaultItems": {
+          "type": "array",
+          "description": "Encoded items currently stored in Vault"
+        },
+        "discoveredItems": {
+          "type": "array",
+          "description": "Unlocked collectible item IDs in the Harbor Album"
+        },
+        "storyChoices": {
+          "type": "object",
+          "description": "Map of chapter ID to chosen branching scandal path"
+        },
+        "activeTheme": {
+          "type": "string",
+          "enum": ["MIDNIGHT_VELVET", "ROSE_GOLD", "CYBER_HARBOR"],
+          "description": "Equipped penthouse lounge theme"
+        },
+        "lastEnergyEpochSec": {
+          "type": "integer",
+          "description": "Epoch seconds of last energy regeneration tick"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest save (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "coins",
+        "gems",
+        "energy",
+        "maxEnergy",
+        "xp",
+        "level",
+        "chapterIndex",
+        "renovationStep",
+        "mergesTotal",
+        "ordersCompleted",
+        "rushPoints",
+        "rushTierClaimed",
+        "passPoints",
+        "passVipUnlocked",
+        "vaultSlots",
+        "energyRefillsToday",
+        "boardState",
+        "vaultItems",
+        "discoveredItems",
+        "storyChoices",
+        "activeTheme",
+        "lastEnergyEpochSec",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScandalCardRecord": {
+      "title": "ScandalCardRecord",
+      "description": "Saved viral tabloid breaking-news card generated from a player's branching story choice.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID"
+        },
+        "chapterNumber": {
+          "type": "integer",
+          "description": "Chapter number for this scandal twist"
+        },
+        "headline": {
+          "type": "string",
+          "description": "Tabloid breaking-news headline"
+        },
+        "choiceLabel": {
+          "type": "string",
+          "description": "Human-readable choice selected by player"
+        },
+        "choiceTag": {
+          "type": "string",
+          "description": "Choice archetype tag (e.g. REVENGE, BLACKMAIL, EXPOSE)"
+        },
+        "globalPercent": {
+          "type": "integer",
+          "description": "Percentage of players who chose this option"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when card was recorded (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "chapterNumber",
+        "headline",
+        "choiceLabel",
+        "choiceTag",
+        "globalPercent",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Per-user persistent Harbor Secrets game state and cloud save."
+    },
+    "/users/{userId}/scandalCards/{cardId}": {
+      "schema": { "$ref": "#/entities/ScandalCardRecord" },
+      "description": "Saved shareable scandal headline cards unlocked by branching story choices."
+    }
+  }
+}

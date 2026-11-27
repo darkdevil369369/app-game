@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTheme(theme) {
+      return theme in ['MIDNIGHT_VELVET', 'ROSE_GOLD', 'CYBER_HARBOR'];
+    }
+
+    function isValidPlayerProfile(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 50 &&
+        data.coins is int && data.coins >= 0 && data.coins <= 999999999 &&
+        data.gems is int && data.gems >= 0 && data.gems <= 999999999 &&
+        data.energy is int && data.energy >= 0 && data.energy <= 500 &&
+        data.maxEnergy is int && data.maxEnergy >= 100 && data.maxEnergy <= 500 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 999999999 &&
+        data.level is int && data.level >= 1 && data.level <= 500 &&
+        data.chapterIndex is int && data.chapterIndex >= 0 && data.chapterIndex <= 100 &&
+        data.renovationStep is int && data.renovationStep >= 0 && data.renovationStep <= 100 &&
+        data.mergesTotal is int && data.mergesTotal >= 0 && data.mergesTotal <= 999999999 &&
+        data.ordersCompleted is int && data.ordersCompleted >= 0 && data.ordersCompleted <= 999999999 &&
+        data.rushPoints is int && data.rushPoints >= 0 && data.rushPoints <= 999999 &&
+        data.rushTierClaimed is int && data.rushTierClaimed >= 0 && data.rushTierClaimed <= 100 &&
+        data.passPoints is int && data.passPoints >= 0 && data.passPoints <= 999999 &&
+        data.passVipUnlocked is bool &&
+        data.vaultSlots is int && data.vaultSlots >= 4 && data.vaultSlots <= 24 &&
+        data.energyRefillsToday is int && data.energyRefillsToday >= 0 && data.energyRefillsToday <= 100 &&
+        data.boardState is list && data.boardState.size() <= 48 &&
+        (data.boardState.size() == 0 || data.boardState[0] is string) &&
+        data.vaultItems is list && data.vaultItems.size() <= 24 &&
+        (data.vaultItems.size() == 0 || data.vaultItems[0] is string) &&
+        data.discoveredItems is list && data.discoveredItems.size() <= 64 &&
+        (data.discoveredItems.size() == 0 || data.discoveredItems[0] is string) &&
+        data.storyChoices is map && data.storyChoices.size() <= 20 &&
+        data.activeTheme is string && data.activeTheme.size() <= 32 && isValidTheme(data.activeTheme) &&
+        data.lastEnergyEpochSec is int && data.lastEnergyEpochSec >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScandalCard(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+        data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 100 &&
+        data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 140 &&
+        data.choiceLabel is string && data.choiceLabel.size() >= 1 && data.choiceLabel.size() <= 80 &&
+        data.choiceTag is string && data.choiceTag.size() >= 1 && data.choiceTag.size() <= 40 &&
+        data.globalPercent is int && data.globalPercent >= 1 && data.globalPercent <= 99 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'coins', 'gems', 'energy', 'maxEnergy',
+          'xp', 'level', 'chapterIndex', 'renovationStep', 'mergesTotal',
+          'ordersCompleted', 'rushPoints', 'rushTierClaimed', 'passPoints',
+          'passVipUnlocked', 'vaultSlots', 'energyRefillsToday', 'boardState',
+          'vaultItems', 'discoveredItems', 'storyChoices', 'activeTheme',
+          'lastEnergyEpochSec', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'coins', 'gems', 'energy', 'maxEnergy',
+          'xp', 'level', 'chapterIndex', 'renovationStep', 'mergesTotal',
+          'ordersCompleted', 'rushPoints', 'rushTierClaimed', 'passPoints',
+          'passVipUnlocked', 'vaultSlots', 'energyRefillsToday', 'boardState',
+          'vaultItems', 'discoveredItems', 'storyChoices', 'activeTheme',
+          'lastEnergyEpochSec', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidPlayerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidPlayerProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'coins', 'gems', 'energy', 'maxEnergy',
+          'xp', 'level', 'chapterIndex', 'renovationStep', 'mergesTotal',
+          'ordersCompleted', 'rushPoints', 'rushTierClaimed', 'passPoints',
+          'passVipUnlocked', 'vaultSlots', 'energyRefillsToday', 'boardState',
+          'vaultItems', 'discoveredItems', 'storyChoices', 'activeTheme',
+          'lastEnergyEpochSec', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /scandalCards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(cardId) &&
+          incoming().keys().hasAll([
+            'userId', 'chapterNumber', 'headline', 'choiceLabel',
+            'choiceTag', 'globalPercent', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'chapterNumber', 'headline', 'choiceLabel',
+            'choiceTag', 'globalPercent', 'createdAt'
+          ]) &&
+          isValidScandalCard(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(cardId);
+      }
+    }
+  }
+}
